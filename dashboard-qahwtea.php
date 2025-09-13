@@ -76,16 +76,6 @@ include_once plugin_dir_path( __FILE__ ) . 'includes/branch-checkout.php';
 
 
 
-// === Load Provider System ===
-require_once __DIR__ . '/includes/providers/ProviderInterface.php';
-require_once __DIR__ . '/includes/providers/ProviderRegistry.php';
-require_once __DIR__ . '/includes/providers/CloverProvider.php';
-
-require_once __DIR__ . '/includes/api/api_provider_subscribe.php';
-require_once __DIR__ . '/includes/api/api_provider_webhook.php';
-
-require_once __DIR__ . '/includes/frontend/subscription-ui.php';
-include_once plugin_dir_path( __FILE__ ) . 'admin/class-dq-payment-settings.php';
 
 
 

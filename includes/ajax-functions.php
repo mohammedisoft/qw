@@ -46,84 +46,38 @@ add_action( 'wp_ajax_dq_get_products', 'dq_get_products' );
 add_action( 'wp_ajax_nopriv_dq_get_products', 'dq_get_products' );
 
 /**
- * Fetch Subscriptions, Variations, and Custom Addons by Product (AJAX).
- * This is the final version that handles both variable and simple products.
+ * Fetch Subscriptions by Product (AJAX).
  */
 function dq_get_subscriptions() {
     if ( isset( $_POST['product_id'] ) ) {
         $product_id = absint( $_POST['product_id'] );
-        
-        global $product;
-        $product = wc_get_product( $product_id );
-
-        if ( ! $product ) {
-            wp_die('<p>Product not found.</p>');
-        }
-
         $subs = get_post_meta( $product_id, 'dq_product_subscriptions', true );
 
-        echo '<div class="dq-subscription-content">';
-
-        // --- WRAP EVERYTHING IN THE WOOCOMMERCE VARIATION FORM ---
-        // This is essential for variations to work correctly.
-        // We give it a unique ID to target with JavaScript.
-        echo '<form class="variations_form cart" id="dq-subscription-options-form" action="" method="post" enctype="multipart/form-data" data-product_id="' . esc_attr( $product_id ) . '">';
-
-        // --- RENDER WOOCOMMERCE VARIATIONS (if any) ---
-        if ( $product->is_type('variable') ) {
-            // Use the standard WooCommerce template to display attribute dropdowns
-            woocommerce_variable_add_to_cart();
-        }
-
-        // --- RENDER CUSTOM ADDONS ---
-        if ( function_exists('cpa_display_product_addons_frontend') ) {
-            echo '<div class="dq-custom-addons-section">';
-            echo '<h4>' . __('Customize Your Product', 'dashboard-qahwtea') . '</h4>';
-            cpa_display_product_addons_frontend();
-            echo '</div>';
-        }
-        
-        // --- RENDER SUBSCRIPTION PLANS ---
         if ( is_array( $subs ) && ! empty( $subs ) ) {
-            echo '<hr>';
-            echo '<div id="dq-subscription-plan-section">';
-            echo '<h4>' . __('Choose a Subscription Plan', 'dashboard-qahwtea') . '</h4>';
-            
-            $first = true;
+            // Wrap the output in a container that can inherit parent styles.
+            echo '<div class="dq-subscription-content">';
+            echo '<h3>Choose a Subscription Plan for ' . esc_html( get_the_title( $product_id ) ) . '</h3>';
+            echo '<form method="post" action="' . esc_url( wc_get_cart_url() ) . '">';
+            echo '<input type="hidden" name="add-to-cart" value="' . esc_attr( $product_id ) . '">';
             foreach ( $subs as $sub_id ) {
-                echo '<label><input type="radio" name="dq_subscription_plan_selector" value="' . esc_attr( $sub_id ) . '" ' . ($first ? 'checked' : '') . '> ' . esc_html( get_the_title( $sub_id ) ) . '</label><br>';
-                $first = false;
+                echo '<label><input type="radio" name="dq_subscription_plan" value="' . esc_attr( $sub_id ) . '"> ' . esc_html( get_the_title( $sub_id ) ) . '</label>';
             }
+            echo '<p><input type="submit" value="Subscribe"></p>';
+            echo '</form>';
             echo '</div>';
+        } else {
+            echo '<p>No subscription plans available for this product.</p>';
         }
-
-        // --- PRICE DISPLAY & SUBSCRIBE BUTTON ---
-        // This container will be used by WooCommerce's own JS to show the price.
-        echo '<div class="woocommerce-variation-add-to-cart variations_button">';
-        
-        // We hide the default quantity and button, and show our own.
-        echo '<div class="woocommerce-variation-price" style="margin-bottom: 15px;"></div>';
-        echo '<a href="#" id="dq-subscribe-now-button" class="button alt">Subscribe</a>';
-        
-        // These hidden fields are required for the variation form to work
-        echo '<input type="hidden" name="add-to-cart" value="' . esc_attr( $product->get_id() ) . '" />';
-        echo '<input type="hidden" name="product_id" value="' . esc_attr( $product->get_id() ) . '" />';
-        echo '<input type="hidden" class="variation_id" name="variation_id" value="0" />';
-
-        echo '</div>'; // end .variations_button
-
-        echo '</form>'; // end .variations_form
-        echo '</div>'; // end .dq-subscription-content
-
-        // --- Trigger WooCommerce's variation script initialization ---
-        // This is crucial for making the dropdowns work after being loaded via AJAX.
-        echo '<script>jQuery(function($) { $("#dq-subscription-options-form").wc_variation_form(); });</script>';
-
     }
     wp_die();
 }
 add_action( 'wp_ajax_dq_get_subscriptions', 'dq_get_subscriptions' );
 add_action( 'wp_ajax_nopriv_dq_get_subscriptions', 'dq_get_subscriptions' );
+
+
+
+
+
 
 function dq_save_cropped_banner_image() {
     // Check user capabilities.
